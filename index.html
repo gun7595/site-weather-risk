@@ -6,58 +6,100 @@
 <title>건축 현장 기상 리스크 판정 & 시공 적합도 분석</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;font-family:'Malgun Gothic',sans-serif}
-  body{background:#f1f5f9;color:#1e293b;line-height:1.6;padding-bottom:44px}
+  body{background:#f1f5f9;color:#1e293b;line-height:1.6;padding-bottom:48px}
   .container{max-width:1040px;margin:0 auto;padding:0 18px}
-  header{background:#1e3a8a;color:#fff;padding:22px 0;margin-bottom:22px}
+  header{background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;padding:22px 0;margin-bottom:24px;box-shadow:0 2px 10px rgba(15,23,42,.15)}
   .flex-between{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
-  h1{font-size:1.35rem;margin-bottom:4px}
-  .sub{font-size:.88rem;opacity:.9}
-  .card{background:#fff;border-radius:10px;padding:22px;margin-bottom:18px;border:1px solid #e2e8f0}
-  .card h2{font-size:1.08rem;color:#1e3a8a;margin-bottom:12px}
+  h1{font-size:1.35rem;margin-bottom:4px;letter-spacing:-.02em}
+  .sub{font-size:.88rem;opacity:.88}
+
+  /* 단계 표시기 */
+  .stepper{display:flex;align-items:center;gap:10px;margin-bottom:18px;font-size:.88rem;font-weight:700}
+  .step-pill{padding:6px 14px;border-radius:999px;background:#e2e8f0;color:#64748b;display:flex;align-items:center;gap:6px}
+  .step-pill.active{background:#1e3a8a;color:#fff}
+  .step-pill.done{background:#dcfce7;color:#166534;cursor:pointer}
+  .step-arrow{color:#94a3b8}
+
+  .card{background:#fff;border-radius:12px;padding:24px;margin-bottom:18px;border:1px solid #e2e8f0;box-shadow:0 1px 4px rgba(15,23,42,.04)}
+  .card h2{font-size:1.1rem;color:#0f172a;margin-bottom:14px}
+  .section-step{font-size:.84rem;font-weight:700;color:#1e3a8a;margin-bottom:8px;display:block}
   .banner{padding:12px 16px;border-radius:8px;margin-bottom:16px;font-weight:600;font-size:.92rem}
-  .hidden{display:none}
+  .hidden{display:none!important}
   .error{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
   .info{background:#e0f2fe;color:#075985;border:1px solid #7dd3fc}
+
+  /* 1단계: 공종 선택 카드 그리드 */
+  .work-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:20px}
+  .work-option{border:2px solid #e2e8f0;border-radius:10px;padding:12px 14px;cursor:pointer;background:#f8fafc;transition:all .15s}
+  .work-option:hover{border-color:#93c5fd;background:#eff6ff}
+  .work-option.selected{border-color:#1e3a8a;background:#eff6ff;box-shadow:0 0 0 3px rgba(30,58,138,.12)}
+  .work-title{font-weight:700;font-size:.94rem;color:#0f172a;margin-bottom:2px}
+  .work-code{font-size:.78rem;color:#64748b;font-weight:600}
+
+  /* 1단계: 시간대 버튼 */
+  .shift-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:20px}
+  .shift-option{border:2px solid #e2e8f0;border-radius:10px;padding:11px 14px;cursor:pointer;background:#fff;text-align:left;transition:all .15s}
+  .shift-option:hover{border-color:#93c5fd}
+  .shift-option.selected{border-color:#1e3a8a;background:#eff6ff}
+  .shift-name{font-weight:700;font-size:.9rem;color:#0f172a}
+  .shift-desc{font-size:.78rem;color:#64748b}
+
   .row{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:16px}
-  .group{flex:1;min-width:210px;display:flex;flex-direction:column;gap:5px}
+  .group{flex:1;min-width:200px;display:flex;flex-direction:column;gap:5px}
   label{font-size:.86rem;font-weight:600;color:#334155}
-  input,select{padding:9px 11px;border:1px solid #cbd5e1;border-radius:6px;font-size:.92rem;background:#fff}
+  input,select{padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:.92rem;background:#fff}
   .btns{display:flex;flex-wrap:wrap;gap:8px}
-  .btn{padding:9px 14px;border-radius:6px;font-size:.88rem;font-weight:600;cursor:pointer;border:none}
+  .btn{padding:10px 16px;border-radius:8px;font-size:.9rem;font-weight:700;cursor:pointer;border:none;transition:all .15s}
   .btn-primary{background:#1e3a8a;color:#fff}.btn-primary:hover{background:#1d4ed8}
-  .btn-out{background:#f8fafc;color:#1e293b;border:1px solid #cbd5e1}
-  .btn-light{background:#fff;color:#1e3a8a}
-  .tabs{display:flex;border-bottom:2px solid #e2e8f0;margin-bottom:14px;gap:6px}
-  .tab{background:none;border:none;padding:9px 14px;font-size:.9rem;font-weight:600;color:#64748b;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px}
+  .btn-lg{width:100%;padding:14px 20px;font-size:1rem;margin-top:6px}
+  .btn-out{background:#f8fafc;color:#1e293b;border:1px solid #cbd5e1}.btn-out:hover{background:#e2e8f0}
+  .btn-light{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3)}.btn-light:hover{background:rgba(255,255,255,.25)}
+
+  .tabs{display:flex;border-bottom:2px solid #e2e8f0;margin-bottom:16px;gap:6px;flex-wrap:wrap}
+  .tab{background:none;border:none;padding:10px 16px;font-size:.92rem;font-weight:700;color:#64748b;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
   .tab.active{color:#1e3a8a;border-bottom-color:#1e3a8a}
   .panel{display:none}.panel.active{display:block}
-  .help{font-size:.86rem;color:#64748b;margin-bottom:10px}
+  .help{font-size:.86rem;color:#64748b;margin-bottom:12px}
   .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}
-  .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+  .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+
+  /* 2단계 상단 요약 바 */
+  .context-bar{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:12px 16px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+  .context-tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.88rem;font-weight:700;color:#1e293b}
+  .ctx-tag{background:#f1f5f9;padding:4px 10px;border-radius:6px;border:1px solid #e2e8f0}
+
   .badge{padding:4px 12px;border-radius:20px;font-size:.84rem;font-weight:700;display:inline-block}
   .b-wait{background:#e2e8f0;color:#475569}
   .b-safe{background:#dcfce7;color:#166534}
   .b-warn{background:#fef3c7;color:#92400e}
+  .b-hold{background:#ffedd5;color:#9a3412}
   .b-danger{background:#fee2e2;color:#991b1b}
 
   /* 현장팀장 의사결정 브리핑 카드 */
-  .brief-card{background:#0f172a;color:#f8fafc;border-radius:10px;padding:20px;margin-bottom:18px;border-left:6px solid #38bdf8}
+  .brief-card{background:#0f172a;color:#f8fafc;border-radius:12px;padding:22px;margin-bottom:18px;border-left:6px solid #38bdf8;box-shadow:0 4px 12px rgba(15,23,42,.12)}
   .brief-card.st-safe{border-left-color:#22c55e}
-  .brief-card.st-warn{border-left-color:#f59e0b}
+  .brief-card.st-warn{border-left-color:#eab308}
+  .brief-card.st-hold{border-left-color:#f97316}
   .brief-card.st-danger{border-left-color:#ef4444}
   .brief-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px}
   .brief-verdict{font-size:1.2rem;font-weight:800}
   .brief-meta{font-size:.86rem;color:#cbd5e1;margin-bottom:12px}
-  .brief-list{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:.92rem}
-  .brief-list li{background:rgba(255,255,255,.08);padding:8px 12px;border-radius:6px;margin-bottom:0}
+  .brief-list{list-style:none;padding:0;margin:0;display:grid;gap:7px;font-size:.92rem}
+  .brief-list li{background:rgba(255,255,255,.08);padding:9px 13px;border-radius:7px;margin-bottom:0}
   .btn-copy{background:#38bdf8;color:#0f172a;font-weight:700}
   .btn-copy:hover{background:#7dd3fc}
 
-  /* 기능 1 심화 스타일 */
+  /* 결과 대시보드 메인 탭 */
+  .result-tabs{display:flex;gap:8px;margin-bottom:16px;background:#e2e8f0;padding:5px;border-radius:10px;flex-wrap:wrap}
+  .rtab{flex:1;min-width:180px;padding:10px 14px;border:none;border-radius:7px;background:transparent;font-size:.92rem;font-weight:700;color:#475569;cursor:pointer;transition:all .15s}
+  .rtab.active{background:#fff;color:#1e3a8a;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+  .rpanel{display:none}.rpanel.active{display:block}
+
+  /* 기능 1 스타일 */
   .fit-overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
   .fit-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px}
   .fit-label{font-size:.8rem;color:#64748b;font-weight:600;margin-bottom:4px}
-  .fit-val{font-size:1.25rem;font-weight:800;color:#0f172a}
+  .fit-val{font-size:1.2rem;font-weight:800;color:#0f172a}
   .fit-sub{font-size:.8rem;color:#475569;margin-top:3px}
   .metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:14px}
   .metric-card{border:1px solid #e2e8f0;border-radius:8px;padding:12px 14px;background:#fff}
@@ -68,14 +110,15 @@
   .summary{background:#f8fafc;padding:12px 15px;border-radius:8px;border-left:4px solid #1e3a8a;font-weight:600;margin-bottom:10px}
   ul{padding-left:20px}li{margin-bottom:5px;font-size:.92rem}
 
-  /* 기능 2 심화 스타일 */
+  /* 기능 2 스타일 */
   .rec{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;padding:12px 15px;border-radius:8px;margin-bottom:14px;font-size:.92rem;line-height:1.6}
   .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.84rem;color:#475569;margin-bottom:10px;align-items:center}
   .legend-item{display:flex;align-items:center;gap:6px}
   .dot{width:12px;height:12px;border-radius:3px;display:inline-block}
   .dot-safe{background:#16a34a}.dot-warn{background:#d97706}.dot-danger{background:#dc2626}
-  .timeline-track{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:18px}
+  .timeline-track{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin-bottom:18px}
   .slot-card{border-radius:10px;padding:12px 10px;text-align:center;border:2px solid transparent}
+  .slot-off{opacity:.6}
   .slot-safe{background:#f0fdf4;border-color:#86efac}
   .slot-warn{background:#fffbeb;border-color:#fcd34d}
   .slot-danger{background:#fef2f2;border-color:#fca5a5}
@@ -95,14 +138,14 @@
   th,td{padding:9px 10px;border-bottom:1px solid #e2e8f0;text-align:center}
   th{background:#f8fafc;color:#334155}
 
-  /* 기능 3 단계별 보양·양생 가이드 스타일 */
+  /* 기능 3 스타일 */
   .phase-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}
   .phase-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px}
   .phase-head{font-size:.92rem;font-weight:700;color:#1e3a8a;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid #cbd5e1}
   .phase-card ul{margin:0;padding-left:18px}
   .phase-card li{font-size:.88rem;margin-bottom:6px;color:#334155}
 
-  @media print{.tabs,.panel,.btn,.row{display:none!important}}
+  @media print{.stepper,.context-bar,.btn,.result-tabs{display:none!important}.rpanel{display:block!important;margin-bottom:18px}}
 </style>
 </head>
 <body>
@@ -110,156 +153,219 @@
   <div class="container flex-between">
     <div>
       <h1>건축 현장 기상 리스크 판정 &amp; 시공 적합도 분석</h1>
-      <p class="sub">국가건설기준(KCS) 및 산업안전보건기준 기반 다공종 시공 의사결정 지원</p>
+      <p class="sub">공종 · 계획 작업 시간대 · 현장 위치 기반 시공 의사결정 지원 시스템</p>
     </div>
-    <button class="btn btn-light" onclick="window.print()">결과 인쇄 / PDF 저장</button>
+    <button id="printBtn" class="btn btn-light hidden" onclick="window.print()">결과 인쇄 / PDF 저장</button>
   </div>
 </header>
 
 <main class="container">
+  <!-- 단계 표시 바 -->
+  <div class="stepper">
+    <div id="pillStep1" class="step-pill active" onclick="goToSetup()">1단계 · 현장 조건 설정</div>
+    <span class="step-arrow">→</span>
+    <div id="pillStep2" class="step-pill">2단계 · 공정 기상 리스크 분석</div>
+  </div>
+
   <div id="banner" class="banner hidden"></div>
 
-  <section class="card">
-    <h2>1. 대상 공정 선택 및 기상 데이터 입력</h2>
-    <div class="row">
-      <div class="group">
-        <label for="workType">대상 공종 선택 (필수)</label>
-        <select id="workType">
-          <option value="">-- 공종을 선택하세요 --</option>
-          <option value="general">일반 콘크리트 공사 (KCS 14 20 10)</option>
-          <option value="cold">한중 콘크리트 공사 (KCS 14 20 40)</option>
-          <option value="hot">서중 콘크리트 공사 (KCS 14 20 41)</option>
-          <option value="crane">타워크레인 양중 및 고소 작업</option>
-          <option value="exterior">외장·방수·도장 공사 (KCS 41 40 00)</option>
-          <option value="steel">철골·용접·가설비계 공사 (KCS 14 31 00)</option>
-          <option value="earth">토공사·지반굴착·흙막이 공사 (KCS 11 20 00)</option>
-        </select>
+  <!-- ================= 1단계 화면: 조건 설정 ================= -->
+  <div id="viewSetup">
+    <section class="card">
+      <h2>현장 조건 및 분석 대상 설정</h2>
+
+      <span class="section-step">STEP 1. 대상 공종 선택</span>
+      <input type="hidden" id="workType" value="general">
+      <div class="work-grid" id="workGrid">
+        <div class="work-option selected" data-val="general" onclick="selectWork('general',this)">
+          <div class="work-title">일반 콘크리트 공사</div>
+          <div class="work-code">KCS 14 20 10 · 표준 타설·양생</div>
+        </div>
+        <div class="work-option" data-val="cold" onclick="selectWork('cold',this)">
+          <div class="work-title">한중 콘크리트 공사</div>
+          <div class="work-code">KCS 14 20 40 · 일평균 4℃ 이하</div>
+        </div>
+        <div class="work-option" data-val="hot" onclick="selectWork('hot',this)">
+          <div class="work-title">서중 콘크리트 공사</div>
+          <div class="work-code">KCS 14 20 41 · 일평균 25℃ 초과</div>
+        </div>
+        <div class="work-option" data-val="crane" onclick="selectWork('crane',this)">
+          <div class="work-title">타워크레인 양중·고소</div>
+          <div class="work-code">산업안전보건기준 · 풍속 10/15m/s</div>
+        </div>
+        <div class="work-option" data-val="exterior" onclick="selectWork('exterior',this)">
+          <div class="work-title">외장·방수·도장 공사</div>
+          <div class="work-code">KCS 41 40 00 · 기온 5℃·습도 85%</div>
+        </div>
+        <div class="work-option" data-val="steel" onclick="selectWork('steel',this)">
+          <div class="work-title">철골·용접·가설비계</div>
+          <div class="work-code">KCS 14 31 00 · 강풍·강우·예열</div>
+        </div>
+        <div class="work-option" data-val="earth" onclick="selectWork('earth',this)">
+          <div class="work-title">토공사·굴착·흙막이</div>
+          <div class="work-code">KCS 11 20 00 · 호우·사면·동상</div>
+        </div>
       </div>
-      <div class="group">
-        <label>빠른 시연용 시나리오 (클릭 즉시 분석)</label>
+
+      <span class="section-step">STEP 2. 계획 작업 시간대 선택 (비작업 새벽 시간대 제외 기준)</span>
+      <input type="hidden" id="shiftWindow" value="day">
+      <div class="shift-grid" id="shiftGrid">
+        <div class="shift-option selected" data-val="day" onclick="selectShift('day',this)">
+          <div class="shift-name">주간 전체 작업 (08:00~17:00)</div>
+          <div class="shift-desc">표준 일과 시간 기준 판정</div>
+        </div>
+        <div class="shift-option" data-val="am" onclick="selectShift('am',this)">
+          <div class="shift-name">오전 집중 작업 (08:00~12:00)</div>
+          <div class="shift-desc">오전 공정 착수 여부 확인</div>
+        </div>
+        <div class="shift-option" data-val="pm" onclick="selectShift('pm',this)">
+          <div class="shift-name">오후 집중 작업 (12:00~17:00)</div>
+          <div class="shift-desc">기온 상승 후 오후 시공 확인</div>
+        </div>
+        <div class="shift-option" data-val="all" onclick="selectShift('all',this)">
+          <div class="shift-name">24시간 전 구간 포함</div>
+          <div class="shift-desc">야간·새벽 연속 작업 시</div>
+        </div>
+      </div>
+
+      <span class="section-step">STEP 3. 현장 지역 또는 기상 데이터 선택</span>
+      <div class="tabs">
+        <button class="tab active" onclick="openInputTab('tabApi',this)">기상청 실시간 예보 (지역 선택)</button>
+        <button class="tab" onclick="openInputTab('tabManual',this)">기상 수치 직접 입력</button>
+        <button class="tab" onclick="openInputTab('tabPreset',this)">빠른 시연 시나리오</button>
+      </div>
+
+      <div id="tabApi" class="panel active">
+        <p class="help">현장 위치를 선택한 뒤 분석 시작 버튼을 누르면 기상청 단기예보를 조회해 리스크 화면으로 이동합니다.</p>
+        <div class="grid3">
+          <div class="group">
+            <label for="sido">시 / 도</label>
+            <select id="sido" onchange="onSidoChange()"></select>
+          </div>
+          <div class="group">
+            <label for="sigungu">시 / 군 / 구</label>
+            <select id="sigungu" onchange="onSigunguChange()"></select>
+          </div>
+          <div class="group">
+            <label for="dong">읍 / 면 / 동</label>
+            <input type="text" id="dong" list="dongList" placeholder="예: 공릉동, 당진1동" oninput="onSigunguChange()">
+            <datalist id="dongList"></datalist>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-lg" onclick="fetchApi()">기상 리스크 분석 시작 →</button>
+      </div>
+
+      <div id="tabManual" class="panel">
+        <p class="help">특정 시간대의 기온·습도·풍속·강수량을 직접 입력해 판정 결과를 확인합니다.</p>
+        <div class="grid4">
+          <div class="group"><label>기온 (℃)</label><input type="number" id="mTemp" step="0.1" placeholder="예: -2.5"></div>
+          <div class="group"><label>상대습도 (%)</label><input type="number" id="mHum" placeholder="0 ~ 100"></div>
+          <div class="group"><label>풍속 (m/s)</label><input type="number" id="mWind" step="0.1" placeholder="0 이상"></div>
+          <div class="group"><label>강수/적설량 (mm)</label><input type="number" id="mRain" step="0.1" placeholder="0 이상"></div>
+        </div>
+        <button class="btn btn-primary btn-lg" onclick="submitManual()">입력 수치로 리스크 분석 시작 →</button>
+      </div>
+
+      <div id="tabPreset" class="panel">
+        <p class="help">대표 현장 기상 시나리오를 선택하면 즉시 분석 대시보드 화면으로 전환됩니다.</p>
         <div class="btns">
-          <button class="btn btn-out" onclick="loadPreset('normal')">정상 시공 조건</button>
-          <button class="btn btn-out" onclick="loadPreset('cold')">한중·강풍 경고</button>
-          <button class="btn btn-out" onclick="loadPreset('hot')">서중·폭염 주의</button>
-          <button class="btn btn-out" onclick="loadPreset('rainy')">강우·고습(외장/토공)</button>
+          <button class="btn btn-out" onclick="loadPreset('normal')">정상 시공 조건 (일반 콘크리트)</button>
+          <button class="btn btn-out" onclick="loadPreset('cold')">한중·강풍 경고 (한중 콘크리트)</button>
+          <button class="btn btn-out" onclick="loadPreset('hot')">서중·폭염 주의 (서중 콘크리트)</button>
+          <button class="btn btn-out" onclick="loadPreset('rainy')">강우·고습 조건 (외장·방수·도장)</button>
         </div>
       </div>
+    </section>
+  </div>
+
+  <!-- ================= 2단계 화면: 분석 결과 대시보드 ================= -->
+  <div id="viewResult" class="hidden">
+    <!-- 상단 선택 조건 요약 및 돌아가기 바 -->
+    <div class="context-bar">
+      <div class="context-tags" id="contextTags"></div>
+      <button class="btn btn-out" onclick="goToSetup()">← 조건 다시 선택</button>
     </div>
 
-    <div class="tabs">
-      <button class="tab active" onclick="openTab('tabApi',this)">기상청 오픈 API (전국)</button>
-      <button class="tab" onclick="openTab('tabManual',this)">수동 입력 / 예외 테스트</button>
-    </div>
-
-    <div id="tabApi" class="panel active">
-      <p class="help">시/도 → 시/군/구 → 읍/면/동을 선택한 뒤 조회 버튼을 누르면 내장된 인증키로 단기예보를 자동 조회합니다.</p>
-      <div class="grid3">
-        <div class="group">
-          <label for="sido">1) 시 / 도 선택</label>
-          <select id="sido" onchange="onSidoChange()"></select>
+    <!-- 상단 고정: 현장팀장 의사결정 브리핑 -->
+    <section id="leaderBrief" class="brief-card">
+      <div class="brief-top">
+        <div>
+          <div style="font-size:.8rem;color:#94a3b8;font-weight:700">현장팀장 의사결정 브리핑</div>
+          <div class="brief-verdict" id="briefVerdict">-</div>
         </div>
-        <div class="group">
-          <label for="sigungu">2) 시 / 군 / 구 선택</label>
-          <select id="sigungu" onchange="onSigunguChange()"></select>
+        <button class="btn btn-copy" onclick="copyBrief()">브리핑 요약 복사</button>
+      </div>
+      <div class="brief-meta" id="briefMeta">-</div>
+      <ul class="brief-list" id="briefList"></ul>
+    </section>
+
+    <!-- 결과 화면 내부 3개 탭 -->
+    <div class="result-tabs">
+      <button class="rtab active" onclick="openResultTab('rTabFit',this)">1. 시공 적합도 &amp; 기준 비교</button>
+      <button class="rtab" onclick="openResultTab('rTabTime',this)">2. 시간대별 최적 시공 추천</button>
+      <button class="rtab" onclick="openResultTab('rTabGuide',this)">3. 단계별 보양·양생 가이드</button>
+    </div>
+
+    <!-- 결과 탭 1: 시공 적합도 & 기준 비교 -->
+    <div id="rTabFit" class="rpanel active">
+      <section class="card">
+        <div class="flex-between" style="margin-bottom:14px">
+          <h2>공종·작업 시간대 기준 시공 적합도 판정</h2>
+          <span id="riskBadge" class="badge b-wait">-</span>
         </div>
-        <div class="group">
-          <label for="dong">3) 읍 / 면 / 동 입력</label>
-          <input type="text" id="dong" list="dongList" placeholder="예: 공릉동, 당진1동" oninput="onSigunguChange()">
-          <datalist id="dongList"></datalist>
+
+        <div class="fit-overview">
+          <div class="fit-box">
+            <div class="fit-label">작업 시간대 적합도</div>
+            <div class="fit-val" id="fitScore">- 점</div>
+            <div class="fit-sub" id="fitScoreDesc">-</div>
+          </div>
+          <div class="fit-box">
+            <div class="fit-label">최종 시공 가능 판정</div>
+            <div class="fit-val" id="fitDecision">-</div>
+            <div class="fit-sub" id="fitWorkName">-</div>
+          </div>
+          <div class="fit-box">
+            <div class="fit-label">주요 리스크 / 보양 포인트</div>
+            <div class="fit-val" id="fitRiskType">-</div>
+            <div class="fit-sub" id="fitRiskSub">-</div>
+          </div>
         </div>
-      </div>
-      <button class="btn btn-primary" onclick="fetchApi()">API 실시간 단기예보 조회 및 분석</button>
+
+        <div id="metricGrid" class="metric-grid"></div>
+        <div id="riskSummary" class="summary"></div>
+        <ul id="riskReasons"></ul>
+      </section>
     </div>
 
-    <div id="tabManual" class="panel">
-      <p class="help">기온·습도·풍속·강수량을 직접 입력해 판정 및 예외 처리(범위 초과·빈 칸)를 테스트합니다.</p>
-      <div class="grid4">
-        <div class="group"><label>기온 (℃)</label><input type="number" id="mTemp" step="0.1" placeholder="예: -2.5"></div>
-        <div class="group"><label>상대습도 (%)</label><input type="number" id="mHum" placeholder="0 ~ 100"></div>
-        <div class="group"><label>풍속 (m/s)</label><input type="number" id="mWind" step="0.1" placeholder="0 이상"></div>
-        <div class="group"><label>강수/적설량 (mm)</label><input type="number" id="mRain" step="0.1" placeholder="0 이상"></div>
-      </div>
-      <button class="btn btn-primary" onclick="submitManual()">수동 입력값 분석 실행</button>
-    </div>
-  </section>
+    <!-- 결과 탭 2: 시간대별 최적 시공 추천 -->
+    <div id="rTabTime" class="rpanel">
+      <section class="card">
+        <h2>시간대별 최적 시공 시간대 추천 및 기상 추이</h2>
+        <div id="recBox" class="rec"></div>
 
-  <section id="leaderBrief" class="brief-card">
-    <div class="brief-top">
-      <div>
-        <div style="font-size:.8rem;color:#94a3b8;font-weight:700">현장팀장 의사결정 브리핑</div>
-        <div class="brief-verdict" id="briefVerdict">분석 데이터를 불러와 주세요</div>
-      </div>
-      <button class="btn btn-copy" onclick="copyBrief()">브리핑 요약 복사</button>
-    </div>
-    <div class="brief-meta" id="briefMeta">대상 지역 및 공종을 선택하면 공사 진행 여부와 핵심 지시사항이 한눈에 정리됩니다.</div>
-    <ul class="brief-list" id="briefList"></ul>
-  </section>
+        <div class="legend">
+          <span class="legend-item"><i class="dot dot-safe"></i>안전(권장 작업 시간대)</span>
+          <span class="legend-item"><i class="dot dot-warn"></i>주의(계속 진행 vs 보류 판단)</span>
+          <span class="legend-item"><i class="dot dot-danger"></i>경고(해당 시간대 회피·보류)</span>
+        </div>
+        <div id="timelineVisual" class="timeline-track"></div>
 
-  <section class="card">
-    <div class="flex-between" style="margin-bottom:12px">
-      <h2>[핵심 기능 1] 공종·기상 조건별 시공 적합도 및 위험도 판정</h2>
-      <span id="riskBadge" class="badge b-wait">분석 대기</span>
+        <table>
+          <thead><tr><th>날짜 / 시간</th><th>구분</th><th>기온(℃)</th><th>습도(%)</th><th>풍속(m/s)</th><th>강수(mm)</th><th>판정</th><th>현장 권고</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </section>
     </div>
 
-    <div class="fit-overview">
-      <div class="fit-box">
-        <div class="fit-label">시공 적합도 점수</div>
-        <div class="fit-val" id="fitScore">- 점</div>
-        <div class="fit-sub" id="fitScoreDesc">기상 조건 종합 평가</div>
-      </div>
-      <div class="fit-box">
-        <div class="fit-label">최종 시공 가능 판정</div>
-        <div class="fit-val" id="fitDecision">분석 대기</div>
-        <div class="fit-sub" id="fitWorkName">대상 공종 미선택</div>
-      </div>
-      <div class="fit-box">
-        <div class="fit-label">주요 리스크 유형</div>
-        <div class="fit-val" id="fitRiskType">-</div>
-        <div class="fit-sub" id="fitRiskSub">임계 기준 비교 결과</div>
-      </div>
+    <!-- 결과 탭 3: 단계별 보양·양생 가이드 -->
+    <div id="rTabGuide" class="rpanel">
+      <section class="card">
+        <h2>단계별 보양·양생 및 현장 조치 가이드</h2>
+        <div id="guideBox" class="phase-grid"></div>
+      </section>
     </div>
-
-    <div id="metricGrid" class="metric-grid"></div>
-    <div id="riskSummary" class="summary">상단에서 시나리오 버튼을 누르거나 데이터를 입력하면 시공 적합도 및 위험도 판정이 표시됩니다.</div>
-    <ul id="riskReasons"></ul>
-  </section>
-
-  <section class="card">
-    <h2>[핵심 기능 2] 시간대별 최적 시공 시간대 추천</h2>
-    <div id="recBox" class="rec">데이터를 불러오면 연속 최적 시공 구간과 회피 피크 구간, 시각 타임라인이 표시됩니다.</div>
-
-    <div class="legend">
-      <span class="legend-item"><i class="dot dot-safe"></i>안전(권장 시간대)</span>
-      <span class="legend-item"><i class="dot dot-warn"></i>주의(조건부 시공)</span>
-      <span class="legend-item"><i class="dot dot-danger"></i>경고(회피·보류·중단)</span>
-    </div>
-    <div id="timelineVisual" class="timeline-track">
-      <div style="color:#64748b;font-size:.9rem;padding:8px">조회된 시간대 데이터가 없습니다.</div>
-    </div>
-
-    <table>
-      <thead><tr><th>날짜 / 시간</th><th>기온(℃)</th><th>습도(%)</th><th>풍속(m/s)</th><th>강수(mm)</th><th>판정</th><th>현장 권고</th></tr></thead>
-      <tbody id="tbody"><tr><td colspan="7" style="color:#64748b;padding:18px">조회된 기상 데이터가 없습니다.</td></tr></tbody>
-    </table>
-  </section>
-
-  <section class="card">
-    <h2>[핵심 기능 3] 단계별 보양·양생 및 작업 조치 가이드</h2>
-    <div id="guideBox" class="phase-grid">
-      <div class="phase-card">
-        <div class="phase-head">1. 시공 전 사전 점검</div>
-        <ul><li>데이터를 불러오면 공종·기상 리스크에 맞춘 조치 가이드가 생성됩니다.</li></ul>
-      </div>
-      <div class="phase-card">
-        <div class="phase-head">2. 작업 중 현장 통제</div>
-        <ul><li>안전·주의·경고 시간대 판정과 연동된 작업 기준이 표시됩니다.</li></ul>
-      </div>
-      <div class="phase-card">
-        <div class="phase-head">3. 작업 후 보양·양생·사후관리</div>
-        <ul><li>온도·습도·강수·풍속 기준에 따른 보양 및 양생 조치가 안내됩니다.</li></ul>
-      </div>
-    </div>
-  </section>
+  </div>
 </main>
 
 <script>
@@ -273,6 +379,13 @@ const WORK_LABELS = {
   exterior: "외장·방수·도장 공사 (KCS 41 40 00)",
   steel: "철골·용접·가설비계 공사 (KCS 14 31 00)",
   earth: "토공사·지반굴착·흙막이 공사 (KCS 11 20 00)"
+};
+
+const SHIFT_LABELS = {
+  day: "주간 전체 (08:00~17:00)",
+  am: "오전 작업 (08:00~12:00)",
+  pm: "오후 작업 (12:00~17:00)",
+  all: "24시간 전 구간"
 };
 
 const REGIONS = {
@@ -320,25 +433,25 @@ const REGIONS = {
 };
 
 const PRESETS = {
-  normal:{work:'general',data:[
+  normal:{work:'general',label:'정상 시공 시나리오',data:[
     {t:'2026-12-06 08:00',temp:13.5,max:18,min:9,hum:55,wind:2.1,rain:0},
     {t:'2026-12-06 11:00',temp:16.2,max:18,min:9,hum:50,wind:2.5,rain:0},
     {t:'2026-12-06 14:00',temp:17.8,max:18,min:9,hum:48,wind:3.0,rain:0},
     {t:'2026-12-06 17:00',temp:15.4,max:18,min:9,hum:52,wind:2.2,rain:0}
   ]},
-  cold:{work:'cold',data:[
+  cold:{work:'cold',label:'한중·강풍 시나리오',data:[
     {t:'2026-12-06 07:00',temp:-2.5,max:3.5,min:-4,hum:65,wind:6.2,rain:0},
     {t:'2026-12-06 10:00',temp:1.2,max:3.5,min:-4,hum:58,wind:5.5,rain:0},
     {t:'2026-12-06 13:00',temp:3.4,max:3.5,min:-4,hum:52,wind:4.1,rain:0},
     {t:'2026-12-06 17:00',temp:-0.8,max:3.5,min:-4,hum:70,wind:7.4,rain:1.5}
   ]},
-  hot:{work:'hot',data:[
+  hot:{work:'hot',label:'서중·폭염 시나리오',data:[
     {t:'2026-08-05 07:00',temp:25.5,max:34.2,min:24,hum:72,wind:1.8,rain:0},
     {t:'2026-08-05 10:00',temp:29.8,max:34.2,min:24,hum:60,wind:2.2,rain:0},
     {t:'2026-08-05 14:00',temp:33.9,max:34.2,min:24,hum:45,wind:3.5,rain:0},
     {t:'2026-08-05 18:00',temp:28.4,max:34.2,min:24,hum:58,wind:2.0,rain:0}
   ]},
-  rainy:{work:'exterior',data:[
+  rainy:{work:'exterior',label:'강우·고습 시나리오',data:[
     {t:'2026-12-06 08:00',temp:9.5,max:12,min:7,hum:72,wind:3.1,rain:0},
     {t:'2026-12-06 11:00',temp:11.0,max:12,min:7,hum:78,wind:4.0,rain:0},
     {t:'2026-12-06 14:00',temp:10.2,max:12,min:7,hum:91,wind:8.6,rain:4.5},
@@ -376,30 +489,89 @@ function onSigunguChange(){
   currentGrid = { nx: x, ny: y };
 }
 
+function selectWork(val, el) {
+  document.getElementById('workType').value = val;
+  document.querySelectorAll('#workGrid .work-option').forEach(c => c.classList.remove('selected'));
+  if (el) el.classList.add('selected');
+  else {
+    const target = document.querySelector(`#workGrid .work-option[data-val="${val}"]`);
+    if (target) target.classList.add('selected');
+  }
+}
+
+function selectShift(val, el) {
+  document.getElementById('shiftWindow').value = val;
+  document.querySelectorAll('#shiftGrid .shift-option').forEach(c => c.classList.remove('selected'));
+  if (el) el.classList.add('selected');
+}
+
 function setBanner(msg,type='info'){
   const b=document.getElementById('banner');
   if(!msg){b.className='banner hidden';return;}
   b.textContent=msg;b.className=`banner ${type}`;
 }
-function openTab(id,btn){
-  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+
+function openInputTab(id,btn){
+  document.querySelectorAll('#viewSetup .panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('#viewSetup .tab').forEach(t=>t.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   btn.classList.add('active');
   setBanner('');
 }
 
+function openResultTab(id,btn){
+  document.querySelectorAll('.rpanel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.rtab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function goToSetup(){
+  document.getElementById('viewSetup').classList.remove('hidden');
+  document.getElementById('viewResult').classList.add('hidden');
+  document.getElementById('printBtn').classList.add('hidden');
+  document.getElementById('pillStep1').className='step-pill active';
+  document.getElementById('pillStep2').className='step-pill';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function goToResult(){
+  document.getElementById('viewSetup').classList.add('hidden');
+  document.getElementById('viewResult').classList.remove('hidden');
+  document.getElementById('printBtn').classList.remove('hidden');
+  document.getElementById('pillStep1').className='step-pill done';
+  document.getElementById('pillStep2').className='step-pill active';
+  // 결과 첫 번째 탭 활성화
+  const firstTab = document.querySelector('.rtab');
+  if(firstTab) openResultTab('rTabFit', firstTab);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function getHourFromTimeStr(t) {
+  const m = t.match(/(\d{2}):\d{2}/);
+  return m ? parseInt(m[1], 10) : null;
+}
+
+function isInShift(t, shift) {
+  const h = getHourFromTimeStr(t);
+  if (h === null || shift === 'all') return true;
+  if (shift === 'day') return h >= 8 && h <= 17;
+  if (shift === 'am') return h >= 8 && h <= 12;
+  if (shift === 'pm') return h >= 12 && h <= 17;
+  return true;
+}
+
 function evaluateSlot(work, r) {
   if (work === 'crane') {
-    if (r.wind >= 15) return { st: '경고', act: '운전 즉시 중지', cause: '강풍(≥15m/s)' };
-    if (r.wind >= 10) return { st: '주의', act: '설치중지·감속운행', cause: '강풍(≥10m/s)' };
+    if (r.wind > 15) return { st: '경고', act: '운전 즉시 중지', cause: '강풍(>15m/s)' };
+    if (r.wind > 10) return { st: '주의', act: '설치·해체 중지/감속운전', cause: '강풍(>10m/s)' };
     if (r.rain > 0) return { st: '주의', act: '시야확보·미끄럼주의', cause: '강우/강설' };
     return { st: '안전', act: '정상 양중 권장', cause: '' };
   }
   if (work === 'exterior') {
     if (r.rain > 0 || r.temp < 5 || r.hum >= 85 || r.wind >= 8) {
-      const c = r.rain > 0 ? '강우/습윤' : r.temp < 5 ? '저온경화불량' : r.hum >= 85 ? '고습(≥85%)' : '강풍비산';
-      return { st: '경고', act: '도장·방수·외장 보류', cause: c };
+      const c = r.rain > 0 ? '강우/습윤' : r.temp < 5 ? '저온(5℃미만)' : r.hum >= 85 ? '고습(≥85%)' : '강풍비산';
+      return { st: '경고', act: '해당 시간 작업 보류', cause: c };
     }
     if (r.temp > 30 || r.hum >= 80 || r.wind >= 5) {
       return { st: '주의', act: '건조상태 확인 후 시공', cause: '고온/다습/바람' };
@@ -424,7 +596,7 @@ function evaluateSlot(work, r) {
   }
   if (r.rain > 0 || r.temp <= 0 || r.temp >= 33 || r.wind >= 10) {
     const c = r.rain > 0 ? '강우·W/C변동' : r.temp <= 0 ? '초기동해(≤0℃)' : r.temp >= 33 ? '폭염균열(≥33℃)' : '강풍건조';
-    return { st: '경고', act: '타설 보류 또는 긴급 보양', cause: c };
+    return { st: '경고', act: '해당 시간 타설 보류', cause: c };
   }
   if (r.temp <= 4 || r.temp > 25 || r.wind >= 5) {
     const c = r.temp <= 4 ? '한중관리(≤4℃)' : r.temp > 25 ? '서중관리(>25℃)' : '표면건조주의';
@@ -434,38 +606,31 @@ function evaluateSlot(work, r) {
 }
 
 function buildPhaseGuide(work, lv, ctx) {
-  const { avgT, minT, maxT, maxH, maxW, sumR, okSlots, badSlots } = ctx;
-  const before = [];
-  const during = [];
-  const after = [];
+  const { avgT, minT, maxT, offMinT, maxH, maxW, sumR, okSlots, badSlots } = ctx;
+  const before = [], during = [], after = [];
 
   if (okSlots.length > 0) {
-    before.push(`권장 시간대(${okSlots.join(', ')}) 중심으로 자재·인력 투입 계획 수립`);
+    before.push(`권장 작업 시간대(${okSlots[0]} ~ ${okSlots[okSlots.length-1]})에 맞춰 자재·인력 투입 일정 조정`);
   } else {
-    before.push('전 시간대 주의/경고 기상이므로 작업 일정 재조정 또는 보양 선행');
+    before.push('선택 작업 시간대 내 안전 구간이 없으므로 일정 연기 또는 전면 보양 선행');
   }
   if (badSlots.length > 0) {
-    before.push(`회피·주의 구간(${badSlots.map(b => `${b.t.split(' ')[1] || b.t}(${b.cause})`).join(', ')}) 대비 방수·보온·통제 준비`);
+    before.push(`작업 시간대 내 주의·회피 구간(${badSlots.map(b => `${b.t.split(' ')[1] || b.t}(${b.cause})`).join(', ')}) 작업 착수 지연`);
   }
 
   if (work === 'crane') {
-    before.push('작업 전 풍속계 정상 작동 및 현장 실시간 풍속 확인');
-    during.push('인양물 하부 출입통제선 설치 및 전담 신호수 배치');
-    if (maxW >= 15) during.push('최대 풍속 15m/s 이상 구간 타워크레인 운전 즉시 중지');
-    else if (maxW >= 10) during.push('풍속 10m/s 이상 구간 설치·수리 중지 및 감속 인양');
-    else during.push('돌풍 대비 인양물 흔들림 억제 및 수직·수평 이동 속도 유지');
+    before.push('작업 전 크레인 최상부 풍속계 작동 확인 및 신호수 배치');
+    during.push('순간풍속 10m/s 초과 시 설치·수리·점검·해체 중지, 15m/s 초과 시 운전 즉시 중지');
     if (sumR > 0) during.push('강우·강설 시 슬링벨트 미끄럼 및 시야 불량 구간 인양 자제');
-    after.push('작업 종료 후 붐·훅 블록 고정 상태 및 풍향·풍속계 이상 여부 점검');
+    after.push('작업 종료 후 붐·훅 고정 및 강풍 예보 시 선회 브레이크·고정 상태 점검');
   } else if (work === 'exterior') {
-    before.push('바탕면 함수율·결로·먼지 상태 점검 및 부적합 구간 시공 보류');
+    before.push('새벽 결로·이슬이 마른 뒤(기온 5℃ 이상, 습도 85% 미만 도달 후) 바탕면 건조 확인');
     if (sumR > 0 || maxH >= 85) during.push('강우 또는 고습(85% 이상) 시간대 도장·방수 작업 중단 및 노출면 차단');
     else during.push('적정 건조 간격을 지키며 얇고 균일하게 도포·시공');
-    if (maxW >= 8) during.push('풍속 8m/s 이상 구간 도료 비산 방지 및 외장재 인양·고정 통제');
-    if (minT < 5) after.push('저온(5℃ 미만) 경화 지연 대비 보온·열풍 양생 및 동결 여부 확인');
-    else if (maxT > 30) after.push('고온·직사광선으로 인한 급건조·기포·들뜸 발생 여부 확인');
+    if (offMinT < 5) after.push(`작업 종료 후 야간·새벽 최저기온(${offMinT.toFixed(1)}℃) 하강에 대비해 최소 건조 경화 시간 확보 및 보온 보양`);
     else after.push('양생 완료 전 빗물·먼지·오염원 접촉 차단 및 마감 상태 검수');
   } else if (work === 'steel') {
-    before.push('철골 표면 결빙·습기 제거 및 고소 작업자 안전대·추락방호망 점검');
+    before.push('새벽 결빙·이슬 제거 후 작업 착수 및 고소 작업자 안전대·추락방호망 점검');
     if (maxW >= 10 || sumR > 0) during.push('강풍(10m/s 이상) 또는 강우 시간대 철골 인양·고소·용접 작업 중지');
     else during.push('풍속(7m/s 이상 시 주의) 및 작업 발판·가설재 흔들림 수시 확인');
     if (minT <= 0) during.push('저온(0℃ 이하) 구간 용접부 급랭 균열 방지를 위한 예열 온도 유지');
@@ -475,14 +640,14 @@ function buildPhaseGuide(work, lv, ctx) {
     if (sumR >= 10) during.push('누적 강수 10mm 이상 시 굴착 작업 중지 및 사면 붕괴·침수 집중 감시');
     else if (sumR > 0) during.push('강우 시간대 토사 유출 방지 및 중장비 지반 침하·전도 주의');
     else during.push('굴착면 토사 적재 한계 준수 및 장비 작업 반경 안전 확보');
-    if (minT <= -2) after.push('저온(-2℃ 이하) 지반 동상 및 향후 해빙기 지반 이완·붕괴 대비 모니터링');
+    if (offMinT <= -2) after.push(`야간·새벽 기온(${offMinT.toFixed(1)}℃) 저하에 따른 지반 동상 및 다음 날 낮 해빙 연약화 점검`);
     else after.push('배수로 토사 퇴적물 제거 및 우수 유입 차단 상태 유지');
   } else {
     before.push('현장 임의 가수(물 타기) 절대 금지 및 레미콘 배차·타설 시간 관리');
-    if (work === 'cold' || avgT <= 4 || minT <= 0) {
-      before.push('철근·거푸집 빙설 제거 및 레미콘 도착 온도(5~20℃, 얇은 부재 10℃ 이상) 확인');
-      during.push('저온 시간대 타설 최소화 및 다짐 직후 신속한 표면 마무리');
-      after.push('보온포·단열재 피복 및 열풍기 가동으로 초기동해 방지 및 양생 온도 유지');
+    if (work === 'cold' || avgT <= 4 || minT <= 0 || offMinT <= 0) {
+      before.push('철근·거푸집 빙설 제거 및 레미콘 도착 온도(5~20℃) 확인');
+      during.push('기온이 오르는 시간대 집중 타설 및 다짐 직후 신속한 표면 마무리');
+      after.push(`작업 후 야간·새벽 최저기온(${offMinT.toFixed(1)}℃) 초기동해 방지를 위해 보온포·단열 피복 및 양생 온도 유지`);
     } else if (work === 'hot' || avgT > 25) {
       before.push('비비기~타설 완료 1.5시간 이내 관리 및 거푸집·철근 살수 습윤');
       during.push('고온·강풍 시간대 수분 급증발 억제 및 콜드조인트 방지 신속 타설');
@@ -491,50 +656,100 @@ function buildPhaseGuide(work, lv, ctx) {
       during.push('진동 다짐 철저 및 강우·강풍 발생 시 즉시 타설 중단·노출면 피복');
       after.push('습윤 양생 기간 준수 및 소요 강도 확인 전 거푸집 조기 탈형 금지');
     }
-    if (sumR > 0 || maxW >= 10 || lv === '경고') {
-      after.push('강우·강풍 리스크 대비 방수 시트·보양막 결속 강화 및 노출 부위 긴급 보양');
-    }
   }
 
   return { before, during, after };
 }
 
-function updateLeaderBrief(work, lv, score, riskType, reasons, okSlots, badSlots, guide) {
-  const sido = document.getElementById('sido')?.value || '';
-  const sigungu = document.getElementById('sigungu')?.value || '';
-  const dong = document.getElementById('dong')?.value.trim() || '';
-  const regionLabel = [sido, sigungu, dong].filter(Boolean).join(' ') || '수동/시나리오 입력 현장';
+function getCautionDecision(lv, okSlots, badSlots, reasons, shiftedToAfternoon) {
+  if (lv === '안전') {
+    return {
+      mode: 'safe',
+      badgeText: '안전 · 계속 진행',
+      badgeClass: 'b-safe',
+      decisionTitle: '공사 계속 진행 권장',
+      verdict: '🟢 [계속 진행 권장] 작업 시간대 기상이 양호해 표준 절차대로 진행해도 좋습니다',
+      cautionCall: '선택한 작업 시간대 기준 기상 조건을 모두 충족합니다. 야간·새벽 양생 관리만 챙기면 정상 진행 가능합니다.',
+      leadAction: '표준 시방 절차와 기본 안전수칙을 유지하며 공정을 진행하세요.'
+    };
+  }
+  if (lv === '경고') {
+    return {
+      mode: 'danger',
+      badgeText: '경고 · 작업 중지',
+      badgeClass: 'b-danger',
+      decisionTitle: '작업 중지 (작업 시간대 기준 초과)',
+      verdict: '🔴 [작업 중지] 실제 작업 시간대 전반이 기준을 초과해 일정 조정이 필요합니다',
+      cautionCall: '새벽뿐 아니라 실제 작업 가능한 주간·오후 시간대까지 리스크 기준을 넘어섰으므로 작업을 멈추고 보양·대피를 우선하세요.',
+      leadAction: '작업 투입을 중단하고 자재 결속·배수·보양 등 현장 안전 확보에 집중하세요.'
+    };
+  }
+  if (shiftedToAfternoon) {
+    return {
+      mode: 'warn',
+      badgeText: '주의 · 오후 시간대 진행 권장',
+      badgeClass: 'b-warn',
+      decisionTitle: '오전 보류 후 오후 시간대 진행 가능',
+      verdict: `🟡 [시간대 조정 후 진행 권장] 오전 추위·습기를 피해 ${okSlots[0]} ~ ${okSlots[okSlots.length-1]}에 시공하세요`,
+      cautionCall: `이른 오전(${badSlots.map(b=>b.t.split(' ')[1]||b.t).join(', ')})은 기준 미달이지만, ${okSlots[0]} 이후 기온이 올라 연속 ${okSlots.length}개 구간이 안전합니다. 작업 시작 시각만 늦추면 계속 진행할 수 있습니다.`,
+      leadAction: `오전 착수는 보류하고 ${okSlots[0]} 이후 기온·건조 상태 확인 뒤 집중 시공하세요.`
+    };
+  }
+  const hasSafeWindow = okSlots.length >= 1;
+  const manyBadSlots = badSlots.length >= 3;
+  if (hasSafeWindow && !manyBadSlots) {
+    return {
+      mode: 'warn',
+      badgeText: '주의 · 계속 진행 검토',
+      badgeClass: 'b-warn',
+      decisionTitle: '주의 구간 — 통제 조건부 계속 진행',
+      verdict: `🟡 [계속 진행 가능 · 조건부] 안전 시간대(${okSlots.join(', ')}) 위주로 진행 여부를 결정하세요`,
+      cautionCall: '일부 작업 시간대만 주의 수준이므로, 보양·감속·예열 조치를 즉시 갖출 수 있다면 공사를 계속 진행할 수 있습니다.',
+      leadAction: `안전 구간(${okSlots.join(', ')})에 작업을 집중하고, 주의 구간은 보양·통제 준비가 될 때만 진행하세요.`
+    };
+  }
+  return {
+    mode: 'hold',
+    badgeText: '주의 · 일시 보류 권장',
+    badgeClass: 'b-hold',
+    decisionTitle: '주의 구간 — 일시 보류·일정 조정 권장',
+    verdict: '🟠 [일시 보류 권장] 작업 시간대 전반에 주의 구간이 넓어 보류·연기를 우선 검토하세요',
+    cautionCall: '작업 시간대 내 안전 구간이 부족하므로, 후속 공정이 급하지 않다면 공사를 잠시 보류하거나 안전 시간대가 확보되는 날로 미루는 편이 유리합니다.',
+    leadAction: `무리한 진행보다 공정 긴급도를 점검하고, 보양·안전 대책이 불충분하면 작업 착수를 보류하세요. (${reasons[0]})`
+  };
+}
+
+function updateLeaderBrief(work, shift, sourceLabel, decision, score, okSlots, badSlots, guide) {
+  document.getElementById('contextTags').innerHTML = `
+    <span class="ctx-tag">📍 ${sourceLabel}</span>
+    <span class="ctx-tag">🏗️ ${WORK_LABELS[work]}</span>
+    <span class="ctx-tag">🕒 ${SHIFT_LABELS[shift]}</span>
+  `;
 
   const card = document.getElementById('leaderBrief');
-  card.className = 'brief-card ' + (lv === '안전' ? 'st-safe' : lv === '주의' ? 'st-warn' : 'st-danger');
+  card.className = `brief-card st-${decision.mode}`;
 
-  const verdictMap = {
-    '안전': '🟢 [정상 진행 권장] 표준 절차대로 공사를 진행해도 좋습니다',
-    '주의': '🟡 [조건부 진행 권장] 시간대 조정 및 보양·안전 조치 후 진행하세요',
-    '경고': '🔴 [공사 보류·중단 권장] 기상 리스크 초과로 일정 조정이 필요합니다'
-  };
-  document.getElementById('briefVerdict').textContent = verdictMap[lv];
-  document.getElementById('briefMeta').textContent = `📍 현장: ${regionLabel}  |  🏗️ 공종: ${WORK_LABELS[work]}  |  📊 적합도: ${score}점 (${riskType})`;
+  document.getElementById('briefVerdict').textContent = decision.verdict;
+  document.getElementById('briefMeta').textContent = `📍 현장: ${sourceLabel}  |  🏗️ 공종: ${WORK_LABELS[work]}  |  📊 작업 시간대 적합도: ${score}점`;
 
   const timeInfo = okSlots.length > 0
-    ? `권장 시간대: ${okSlots.join(', ')}` + (badSlots.length ? ` (회피: ${badSlots.map(b => b.t.split(' ')[1] || b.t).join(', ')})` : '')
-    : '권장 안전 시간대 없음 (전 구간 주의/경고)';
+    ? `시공 가능 시간대: ${okSlots[0]} ~ ${okSlots[okSlots.length-1]} (총 ${okSlots.length}개 구간)` + (badSlots.length ? ` / 회피: ${badSlots.map(b => b.t.split(' ')[1] || b.t).join(', ')}` : '')
+    : '선택 작업 시간대 내 안전 구간 없음';
 
-  const leadAction = guide.during[0] || guide.before[0];
   const items = [
-    `📌 핵심 판단 근거: ${reasons[0]}`,
-    `⏰ 작업 시간 판단: ${timeInfo}`,
-    `🛠️ 팀장 즉시 지시: ${leadAction}`
+    `🧭 계속 진행 vs 보류 판단: ${decision.cautionCall}`,
+    `⏰ 작업 시간대 안내: ${timeInfo}`,
+    `🛠️ 팀장 즉시 지시: ${decision.leadAction} / ${guide.after[0]}`
   ];
   document.getElementById('briefList').innerHTML = items.map(i => `<li>${i}</li>`).join('');
 
   lastBriefText = [
     `[현장 기상 의사결정 브리핑]`,
-    `- 현장/공종: ${regionLabel} / ${WORK_LABELS[work]}`,
-    `- 최종 판정: ${verdictMap[lv]} (적합도 ${score}점)`,
-    `- 판단 근거: ${reasons[0]}`,
+    `- 현장/공종: ${sourceLabel} / ${WORK_LABELS[work]} (${SHIFT_LABELS[shift]})`,
+    `- 최종 판단: ${decision.verdict} (적합도 ${score}점)`,
+    `- 진행/보류 기준: ${decision.cautionCall}`,
     `- 시간 안내: ${timeInfo}`,
-    `- 현장 지시: ${leadAction}`
+    `- 팀장 지시: ${decision.leadAction}`
   ].join('\n');
 }
 
@@ -545,8 +760,8 @@ function copyBrief() {
     .catch(() => setBanner('⚠️ 클립보드 복사에 실패했습니다. 브라우저 권한을 확인해 주세요.', 'error'));
 }
 
-function analyze(work,rows,notice=''){
-  if(!work)return setBanner('⚠️ 오류: 상단에서 대상 공종을 먼저 선택해 주세요.','error');
+function analyze(work, rows, sourceLabel, notice=''){
+  if(!work)return setBanner('⚠️ 오류: 대상 공종을 먼저 선택해 주세요.','error');
   if(!rows||!rows.length)return setBanner('⚠️ 오류: 분석할 기상 데이터가 없습니다.','error');
   for(let i=0;i<rows.length;i++){
     const r=rows[i];
@@ -557,85 +772,109 @@ function analyze(work,rows,notice=''){
   }
   setBanner(notice,'info');
 
-  const avgT=rows.reduce((a,b)=>a+b.temp,0)/rows.length;
-  const minT=Math.min(...rows.map(r=>r.min??r.temp));
-  const maxT=Math.max(...rows.map(r=>r.max??r.temp));
-  const maxH=Math.max(...rows.map(r=>r.hum));
-  const maxW=Math.max(...rows.map(r=>r.wind));
-  const sumR=rows.reduce((a,b)=>a+b.rain,0);
+  const shift = document.getElementById('shiftWindow')?.value || 'day';
+  const allEvaluated = rows.map(r => ({ ...r, inShift: isInShift(r.t, shift), ...evaluateSlot(work, r) }));
+  const activeRows = allEvaluated.filter(r => r.inShift);
+  const evalRows = activeRows.length > 0 ? activeRows : allEvaluated;
+
+  const avgT=evalRows.reduce((a,b)=>a+b.temp,0)/evalRows.length;
+  const minT=Math.min(...evalRows.map(r=>r.temp));
+  const maxT=Math.max(...evalRows.map(r=>r.temp));
+  const offMinT=Math.min(...allEvaluated.map(r=>r.min??r.temp));
+  const maxH=Math.max(...evalRows.map(r=>r.hum));
+  const maxW=Math.max(...evalRows.map(r=>r.wind));
+  const sumR=evalRows.reduce((a,b)=>a+b.rain,0);
 
   let lv='안전', score=96, riskType='기상 양호', reasons=[], metrics=[];
 
   if(work==='crane'){
-    if(maxW>=15){lv='경고';score=20;riskType='강풍 작업중지';reasons.push(`최대 풍속 ${maxW.toFixed(1)}m/s(기준 15m/s 이상)로 타워크레인 운전을 즉시 중지해야 합니다.`);}
-    else if(maxW>=10){lv='주의';score=58;riskType='강풍 감속운행';reasons.push(`최대 풍속 ${maxW.toFixed(1)}m/s(기준 10m/s 이상)로 설치·수리 중지 및 신호수 감속 운행이 필요합니다.`);}
-    if(sumR>0){if(lv==='안전')lv='주의';score-=15;riskType=lv==='경고'?riskType:'우천 시야·미끄럼';reasons.push(`강우·강설(${sumR.toFixed(1)}mm)로 슬링벨트 미끄럼 및 시야 저하에 유의하세요.`);}
+    if(maxW>15){lv='경고';score=20;riskType='강풍 작업중지';reasons.push(`작업 시간대 최대 풍속 ${maxW.toFixed(1)}m/s(기준 15m/s 초과)로 타워크레인 운전을 즉시 중지해야 합니다.`);}
+    else if(maxW>10){lv='주의';score=62;riskType='설치중지·감속운전';reasons.push(`작업 시간대 최대 풍속 ${maxW.toFixed(1)}m/s(기준 10m/s 초과)로 설치·수리·점검·해체는 중지하고 운전 작업 진행 여부를 판단하세요.`);}
+    if(sumR>0){if(lv==='안전')lv='주의';score-=15;riskType=lv==='경고'?riskType:'우천 시야·미끄럼';reasons.push(`작업 시간대 강우·강설(${sumR.toFixed(1)}mm)로 슬링벨트 미끄럼 및 시야 저하에 유의하세요.`);}
     metrics = [
-      { title: '운전 중지 풍속 (15m/s)', num: `${maxW.toFixed(1)} m/s`, diff: maxW>=15?`기준 초과 (+${(maxW-15).toFixed(1)}m/s)`:`여유 ${(15-maxW).toFixed(1)}m/s`, cls: maxW>=15?'diff-bad':'diff-ok' },
-      { title: '설치·점검 제한 (10m/s)', num: `${maxW.toFixed(1)} m/s`, diff: maxW>=10?`제한 초과 (+${(maxW-10).toFixed(1)}m/s)`:`여유 ${(10-maxW).toFixed(1)}m/s`, cls: maxW>=10?'diff-warn':'diff-ok' },
-      { title: '강수 영향 (0mm 기준)', num: `${sumR.toFixed(1)} mm`, diff: sumR>0?'우천 발생 (주의)':'무강수 양호', cls: sumR>0?'diff-warn':'diff-ok' }
+      { title: '운전 중지 풍속 (15m/s 초과)', num: `${maxW.toFixed(1)} m/s`, diff: maxW>15?`기준 초과 (+${(maxW-15).toFixed(1)}m/s)`:`여유 ${(15-maxW).toFixed(1)}m/s`, cls: maxW>15?'diff-bad':'diff-ok' },
+      { title: '설치·해체 제한 (10m/s 초과)', num: `${maxW.toFixed(1)} m/s`, diff: maxW>10?`제한 초과 (+${(maxW-10).toFixed(1)}m/s)`:`여유 ${(10-maxW).toFixed(1)}m/s`, cls: maxW>10?'diff-warn':'diff-ok' },
+      { title: '작업 시간 강수 (0mm 기준)', num: `${sumR.toFixed(1)} mm`, diff: sumR>0?'우천 발생 (주의)':'무강수 양호', cls: sumR>0?'diff-warn':'diff-ok' }
     ];
   } else if (work === 'exterior') {
-    if (sumR > 0) { lv='경고'; score-=40; riskType='강우·부착불량'; reasons.push(`강우·강설(${sumR.toFixed(1)}mm)로 도장·방수층 들뜸 및 백화 현상 위험이 매우 큽니다.`); }
-    if (minT < 5) { lv='경고'; score-=35; riskType='저온 경화불량'; reasons.push(`최저기온(${minT.toFixed(1)}℃)이 5℃ 미만으로 도료·실링재 경화 불량 및 동결 위험이 있습니다.`); }
-    if (maxH >= 85) { lv='경고'; score-=30; riskType='고습 결로·백화'; reasons.push(`최대 상대습도(${maxH}%)가 85% 이상으로 바탕면 결로 및 부착 저하가 우려됩니다.`); }
-    if (maxW >= 8) { lv='경고'; score-=25; riskType='강풍 비산·추락'; reasons.push(`최대 풍속(${maxW.toFixed(1)}m/s)이 8m/s 이상으로 도료 비산 및 외장재 인양·고정 위험이 높습니다.`); }
-    else if (maxW >= 5 || maxT > 30) { if(lv==='안전')lv='주의'; score-=15; reasons.push(`풍속(${maxW.toFixed(1)}m/s) 또는 고온(${maxT.toFixed(1)}℃)으로 급건조·기포 발생에 유의하세요.`); }
+    if (sumR > 0) { lv='경고'; score-=40; riskType='강우·부착불량'; reasons.push(`작업 시간대 강우·강설(${sumR.toFixed(1)}mm)로 도장·방수층 들뜸 및 백화 현상 위험이 큽니다.`); }
+    if (minT < 5) { lv='경고'; score-=30; riskType='오전 저온 구간'; reasons.push(`작업 시간대 최저기온(${minT.toFixed(1)}℃)이 5℃ 미만인 구간이 있습니다. 기온이 5℃ 이상 오르는 시간대를 확인하세요.`); }
+    if (maxH >= 85) { lv='경고'; score-=25; riskType='오전 고습 구간'; reasons.push(`작업 시간대 최대 상대습도(${maxH}%)가 85% 이상인 구간이 있습니다. 습도가 낮아진 뒤 시공하세요.`); }
+    if (maxW >= 8) { lv='경고'; score-=25; riskType='강풍 비산·추락'; reasons.push(`작업 시간대 최대 풍속(${maxW.toFixed(1)}m/s)이 8m/s 이상으로 도료 비산 및 외장재 인양 위험이 높습니다.`); }
+    else if (maxW >= 5 || maxT > 30) { if(lv==='안전')lv='주의'; score-=15; reasons.push(`작업 시간대 풍속(${maxW.toFixed(1)}m/s) 또는 고온(${maxT.toFixed(1)}℃)으로 급건조·기포 발생에 유의하세요.`); }
     metrics = [
-      { title: '최저 시공 기온 (5℃ 이상)', num: `${minT.toFixed(1)} ℃`, diff: minT<5?`기준 미달 (${(minT-5).toFixed(1)}℃)`:`여유 +${(minT-5).toFixed(1)}℃`, cls: minT<5?'diff-bad':'diff-ok' },
-      { title: '상대습도 상한 (85% 미만)', num: `${maxH} %`, diff: maxH>=85?`기준 초과 (+${maxH-85}%)`:`여유 ${85-maxH}%`, cls: maxH>=85?'diff-bad':'diff-ok' },
+      { title: '작업 시간 기온 (5℃ 이상)', num: `${minT.toFixed(1)} ~ ${maxT.toFixed(1)} ℃`, diff: minT<5?`일부 구간 5℃ 미만`:`전 구간 5℃ 이상 양호`, cls: minT<5?'diff-warn':'diff-ok' },
+      { title: '상대습도 상한 (85% 미만)', num: `${maxH} %`, diff: maxH>=85?`일부 구간 85% 이상`:`여유 ${85-maxH}%`, cls: maxH>=85?'diff-warn':'diff-ok' },
       { title: '작업 제한 풍속 (8m/s)', num: `${maxW.toFixed(1)} m/s`, diff: maxW>=8?`기준 초과 (+${(maxW-8).toFixed(1)}m/s)`:`여유 ${(8-maxW).toFixed(1)}m/s`, cls: maxW>=8?'diff-bad':'diff-ok' }
     ];
   } else if (work === 'steel') {
-    if (maxW >= 10) { lv='경고'; score-=45; riskType='강풍 작업중지'; reasons.push(`최대 풍속(${maxW.toFixed(1)}m/s)이 10m/s 이상으로 철골 인양 및 고소 비계 작업을 중지해야 합니다.`); }
-    else if (maxW >= 7) { if(lv==='안전')lv='주의'; score-=20; riskType='강풍 주의'; reasons.push(`최대 풍속(${maxW.toFixed(1)}m/s) 7m/s 이상으로 부재 흔들림 및 추락 방호 점검이 필요합니다.`); }
-    if (sumR > 0) { lv='경고'; score-=35; riskType='우천·감전/미끄럼'; reasons.push(`강우·강설(${sumR.toFixed(1)}mm)로 철골 표면 미끄럼 추락 및 아크용접 감전 위험이 큽니다.`); }
-    if (minT <= 0) { if(lv==='안전')lv='주의'; score-=15; riskType=lv==='경고'?riskType:'저온 용접균열'; reasons.push(`최저기온(${minT.toFixed(1)}℃) 0℃ 이하로 용접부 급랭 균열 방지를 위한 예열 관리가 필요합니다.`); }
+    if (maxW >= 10) { lv='경고'; score-=45; riskType='강풍 작업중지'; reasons.push(`작업 시간대 최대 풍속(${maxW.toFixed(1)}m/s)이 10m/s 이상으로 철골 인양 및 고소 비계 작업을 중지해야 합니다.`); }
+    else if (maxW >= 7) { if(lv==='안전')lv='주의'; score-=20; riskType='강풍 주의'; reasons.push(`작업 시간대 최대 풍속(${maxW.toFixed(1)}m/s) 7m/s 이상으로 부재 흔들림 및 추락 방호 점검 후 진행 여부를 판단하세요.`); }
+    if (sumR > 0) { lv='경고'; score-=35; riskType='우천·감전/미끄럼'; reasons.push(`작업 시간대 강우·강설(${sumR.toFixed(1)}mm)로 철골 표면 미끄럼 추락 및 아크용접 감전 위험이 큽니다.`); }
+    if (minT <= 0) { if(lv==='안전')lv='주의'; score-=15; riskType=lv==='경고'?riskType:'저온 용접균열'; reasons.push(`작업 시간대 최저기온(${minT.toFixed(1)}℃) 0℃ 이하로 용접부 예열 확보 가능 여부를 확인하세요.`); }
     metrics = [
       { title: '고소·철골 중지 풍속 (10m/s)', num: `${maxW.toFixed(1)} m/s`, diff: maxW>=10?`기준 초과 (+${(maxW-10).toFixed(1)}m/s)`:`여유 ${(10-maxW).toFixed(1)}m/s`, cls: maxW>=10?'diff-bad':'diff-ok' },
       { title: '용접 예열 기준 (0℃)', num: `${minT.toFixed(1)} ℃`, diff: minT<=0?`0℃ 이하 (예열 필수)`:`여유 +${minT.toFixed(1)}℃`, cls: minT<=0?'diff-warn':'diff-ok' },
       { title: '강우·감전 여부 (0mm)', num: `${sumR.toFixed(1)} mm`, diff: sumR>0?'강우 발생 (작업보류)':'무강수 양호', cls: sumR>0?'diff-bad':'diff-ok' }
     ];
   } else if (work === 'earth') {
-    if (sumR >= 10) { lv='경고'; score-=50; riskType='호우·사면붕괴'; reasons.push(`누적 강수량(${sumR.toFixed(1)}mm) 10mm 이상으로 굴착 사면 붕괴·침수 및 흙막이 수압 급증 위험이 큽니다.`); }
-    else if (sumR > 0) { if(lv==='안전')lv='주의'; score-=22; riskType='강우·토사유출'; reasons.push(`강우(${sumR.toFixed(1)}mm)로 굴착면 연약화, 장비 전도 및 토사 유출 대비가 필요합니다.`); }
-    if (minT <= -2) { if(lv==='안전')lv='주의'; score-=15; riskType=lv==='경고'?riskType:'지반 동결·동상'; reasons.push(`최저기온(${minT.toFixed(1)}℃) -2℃ 이하로 지반 동상(융기) 및 향후 해빙기 붕괴 위험을 점검해야 합니다.`); }
+    if (sumR >= 10) { lv='경고'; score-=50; riskType='호우·사면붕괴'; reasons.push(`작업 시간대 누적 강수량(${sumR.toFixed(1)}mm) 10mm 이상으로 굴착 사면 붕괴·침수 위험이 큽니다.`); }
+    else if (sumR > 0) { if(lv==='안전')lv='주의'; score-=22; riskType='강우·토사유출'; reasons.push(`작업 시간대 강우(${sumR.toFixed(1)}mm)로 배수·사면 관리가 가능한지 점검해 계속 진행 여부를 결정하세요.`); }
+    if (minT <= -2) { if(lv==='안전')lv='주의'; score-=15; riskType=lv==='경고'?riskType:'지반 동결·동상'; reasons.push(`작업 시간대 최저기온(${minT.toFixed(1)}℃) -2℃ 이하로 지반 동상 및 장비 안정성을 확인하세요.`); }
     metrics = [
       { title: '호우 경보 기준 (10mm)', num: `${sumR.toFixed(1)} mm`, diff: sumR>=10?`기준 초과 (+${(sumR-10).toFixed(1)}mm)`:sumR>0?'소량 강우 (배수대비)':'무강수 양호', cls: sumR>=10?'diff-bad':sumR>0?'diff-warn':'diff-ok' },
       { title: '지반 동결 기준 (-2℃)', num: `${minT.toFixed(1)} ℃`, diff: minT<=-2?`동결 구간 (${(minT+2).toFixed(1)}℃)`:`여유 +${(minT+2).toFixed(1)}℃`, cls: minT<=-2?'diff-warn':'diff-ok' },
       { title: '장비 작업 풍속 (10m/s)', num: `${maxW.toFixed(1)} m/s`, diff: maxW>=10?'강풍 주의':`여유 ${(10-maxW).toFixed(1)}m/s`, cls: maxW>=10?'diff-warn':'diff-ok' }
     ];
   } else {
-    if(sumR>0){lv='경고';score-=38;riskType='우천 W/C 변동';reasons.push(`강우·강설(${sumR.toFixed(1)}mm)로 물시멘트비(W/C) 증가 및 강도 저하 위험이 큽니다.`);}
-    if(maxW>=10){lv='경고';score-=25;riskType='강풍 수분증발';reasons.push(`최대 풍속 ${maxW.toFixed(1)}m/s 강풍으로 보양막 훼손 및 급격한 수분 증발 위험이 있습니다.`);}
-    else if(maxW>=5){if(lv==='안전')lv='주의';score-=12;reasons.push(`최대 풍속 ${maxW.toFixed(1)}m/s로 표면 건조 및 보온막 날림 주의가 필요합니다.`);}
+    if(sumR>0){lv='경고';score-=38;riskType='우천 W/C 변동';reasons.push(`작업 시간대 강우·강설(${sumR.toFixed(1)}mm)로 물시멘트비(W/C) 증가 및 강도 저하 위험이 큽니다.`);}
+    if(maxW>=10){lv='경고';score-=25;riskType='강풍 수분증발';reasons.push(`작업 시간대 최대 풍속 ${maxW.toFixed(1)}m/s 강풍으로 보양막 훼손 및 급격한 수분 증발 위험이 있습니다.`);}
+    else if(maxW>=5){if(lv==='안전')lv='주의';score-=12;reasons.push(`작업 시간대 최대 풍속 ${maxW.toFixed(1)}m/s로 표면 건조 주의가 필요합니다.`);}
     if(work==='cold'||avgT<=4||minT<=0){
-      if(avgT<=4||minT<=0){lv='경고';score-=35;riskType='초기동해 위험';reasons.push(`[한중 KCS 14 20 40] 평균(${avgT.toFixed(1)}℃) 4℃ 이하 또는 최저(${minT.toFixed(1)}℃) 0℃ 이하로 초기동해 위험이 높습니다.`);}
+      if(avgT<=4||minT<=0){lv='경고';score-=35;riskType='초기동해 위험';reasons.push(`[한중 KCS 14 20 40] 작업 시간대 평균(${avgT.toFixed(1)}℃) 4℃ 이하 또는 최저(${minT.toFixed(1)}℃) 0℃ 이하로 초기동해 위험이 높습니다.`);}
     }
     if(work==='hot'||avgT>25){
-      if(maxT>=33){lv='경고';score-=35;riskType='폭염 소성수축균열';reasons.push(`[서중 KCS 14 20 41] 최고기온(${maxT.toFixed(1)}℃) 폭염 수준으로 소성수축균열 위험이 큽니다.`);}
-      else if(avgT>25){if(lv==='안전')lv='주의';score-=16;riskType=lv==='경고'?riskType:'서중 슬럼프 저하';reasons.push(`[서중 KCS 14 20 41] 평균기온(${avgT.toFixed(1)}℃) 25℃ 초과로 1.5시간 이내 타설 관리가 필요합니다.`);}
+      if(maxT>=33){lv='경고';score-=35;riskType='폭염 소성수축균열';reasons.push(`[서중 KCS 14 20 41] 작업 시간대 최고기온(${maxT.toFixed(1)}℃) 폭염 수준으로 소성수축균열 위험이 큽니다.`);}
+      else if(avgT>25){if(lv==='안전')lv='주의';score-=16;riskType=lv==='경고'?riskType:'서중 슬럼프 저하';reasons.push(`[서중 KCS 14 20 41] 작업 시간대 평균기온(${avgT.toFixed(1)}℃) 25℃ 초과 주의 구간입니다.`);}
     }
     metrics = [
-      { title: '한중 기준 (평균 4℃ / 최저 0℃)', num: `평균 ${avgT.toFixed(1)}℃`, diff: (avgT<=4||minT<=0)?`기준 이하 (보온 필수)`:`여유 +${(avgT-4).toFixed(1)}℃`, cls: (avgT<=4||minT<=0)?'diff-bad':'diff-ok' },
-      { title: '서중 기준 (평균 25℃ / 최고 33℃)', num: `최고 ${maxT.toFixed(1)}℃`, diff: maxT>=33?'폭염 초과 (균열위험)':avgT>25?'25℃ 초과 (서중관리)':`여유 ${(25-avgT).toFixed(1)}℃`, cls: maxT>=33?'diff-bad':avgT>25?'diff-warn':'diff-ok' },
+      { title: '작업 시간 한중 기준 (4℃ / 0℃)', num: `평균 ${avgT.toFixed(1)}℃`, diff: (avgT<=4||minT<=0)?`기준 이하 (보온 필수)`:`여유 +${(avgT-4).toFixed(1)}℃`, cls: (avgT<=4||minT<=0)?'diff-bad':'diff-ok' },
+      { title: '작업 시간 서중 기준 (25℃ / 33℃)', num: `최고 ${maxT.toFixed(1)}℃`, diff: maxT>=33?'폭염 초과 (균열위험)':avgT>25?'25℃ 초과 (서중관리)':`여유 ${(25-avgT).toFixed(1)}℃`, cls: maxT>=33?'diff-bad':avgT>25?'diff-warn':'diff-ok' },
       { title: '강수·강풍 기준 (0mm / 10m/s)', num: `${sumR.toFixed(1)}mm · ${maxW.toFixed(1)}m/s`, diff: (sumR>0||maxW>=10)?'기준 초과 (보양/보류)':'기준 이내 양호', cls: (sumR>0||maxW>=10)?'diff-bad':'diff-ok' }
     ];
   }
 
+  const okSlots = evalRows.filter(d => d.st === '안전').map(d => d.t.split(' ')[1] || d.t);
+  const badSlots = evalRows.filter(d => d.st !== '안전');
+
+  let shiftedToAfternoon = false;
+  if (lv === '경고' && sumR === 0 && maxW < 10 && okSlots.length >= 3) {
+    lv = '주의';
+    shiftedToAfternoon = true;
+    score = Math.max(score, 74);
+    riskType = '오전 회피·오후 시공 가능';
+    reasons.unshift(`이른 오전 구간은 기준에 못 미치나, ${okSlots[0]} ~ ${okSlots[okSlots.length-1]} 동안 연속 안전 구간이 확보되어 작업 시간대만 조정하면 정상 시공이 가능합니다.`);
+  }
+
+  if (offMinT < minT) {
+    reasons.push(`참고: 비작업 새벽·야간 최저기온은 ${offMinT.toFixed(1)}℃까지 내려가므로 작업 종료 후 보온·양생 관리를 병행하세요.`);
+  }
+
   score = Math.max(10, Math.min(100, score));
-  if(!reasons.length)reasons.push(`평균기온 ${avgT.toFixed(1)}℃, 최대풍속 ${maxW.toFixed(1)}m/s, 강수 ${sumR.toFixed(1)}mm로 표준 시방 기준을 모두 충족합니다.`);
+  if(!reasons.length)reasons.push(`작업 시간대 평균기온 ${avgT.toFixed(1)}℃, 최대풍속 ${maxW.toFixed(1)}m/s, 강수 ${sumR.toFixed(1)}mm로 표준 시방 기준을 모두 충족합니다.`);
+
+  const decision = getCautionDecision(lv, okSlots, badSlots, reasons, shiftedToAfternoon);
 
   const badge=document.getElementById('riskBadge');
-  badge.textContent=lv;
-  badge.className='badge '+(lv==='안전'?'b-safe':lv==='주의'?'b-warn':'b-danger');
+  badge.textContent=decision.badgeText;
+  badge.className=`badge ${decision.badgeClass}`;
 
   document.getElementById('fitScore').textContent = `${score} / 100점`;
-  document.getElementById('fitScoreDesc').textContent = score>=80?'시공 환경 매우 양호':score>=55?'보양·안전 조치 병행 필요':'기상 리스크 매우 높음';
-  document.getElementById('fitDecision').textContent = lv==='안전'?'정상 시공 가능':lv==='주의'?'조건부 시공 가능':'시공·작업 보류 권장';
+  document.getElementById('fitScoreDesc').textContent = `${SHIFT_LABELS[shift]} 기준`;
+  document.getElementById('fitDecision').textContent = decision.decisionTitle;
   document.getElementById('fitWorkName').textContent = WORK_LABELS[work];
   document.getElementById('fitRiskType').textContent = riskType;
-  document.getElementById('fitRiskSub').textContent = `평균 ${avgT.toFixed(1)}℃ · 최대풍속 ${maxW.toFixed(1)}m/s`;
+  document.getElementById('fitRiskSub').textContent = `작업시간 ${minT.toFixed(1)}~${maxT.toFixed(1)}℃ · 새벽최저 ${offMinT.toFixed(1)}℃`;
 
   document.getElementById('metricGrid').innerHTML = metrics.map(m => `
     <div class="metric-card">
@@ -645,43 +884,49 @@ function analyze(work,rows,notice=''){
     </div>
   `).join('');
 
-  const sumText={'안전':'양호한 기상 조건입니다. 표준 시방 절차에 따라 정상 작업을 진행하세요.','주의':'기상 변화로 품질·안전 저하 우려가 있습니다. 작업 시간대 조정과 보양·안전 대책을 병행하세요.','경고':'작업 리스크가 매우 높습니다. 일정 조정 및 집중 보양·우천 차단 또는 작업 중지가 필요합니다.'};
-  document.getElementById('riskSummary').textContent=sumText[lv];
+  const sumText={
+    'safe':'선택한 작업 시간대 기상 조건이 양호합니다. 공사를 계속 진행하세요.',
+    'warn': shiftedToAfternoon
+      ? `오전 추위·습기 구간만 피하면 ${okSlots[0]} ~ ${okSlots[okSlots.length-1]} 사이에 정상 시공이 가능합니다.`
+      : '주의 구간입니다. 보양·감속·통제 조치를 확보할 수 있는지 보고 계속 진행 여부를 결정하세요.',
+    'hold':'작업 시간대 전반에 주의 구간이 넓어 무리한 계속 진행보다 일시 보류나 일정 조정을 우선 검토하세요.',
+    'danger':'경고 구간입니다. 비상 상황이 아니면 공사를 진행하지 말고 작업중지 및 안전 조치를 취하세요.'
+  };
+  document.getElementById('riskSummary').textContent=sumText[decision.mode];
   document.getElementById('riskReasons').innerHTML=reasons.map(r=>`<li>${r}</li>`).join('');
 
-  const evaluated = rows.map(r => ({ ...r, ...evaluateSlot(work, r) }));
-  const okSlots = evaluated.filter(d => d.st === '안전').map(d => d.t.split(' ')[1] || d.t);
-  const badSlots = evaluated.filter(d => d.st !== '안전');
-
-  let bestSpanText = '⚠️ 완전 안전 시간대가 없습니다. 주의 구간을 활용해 보양·안전 대책 후 작업하세요.';
+  let bestSpanText = '⚠️ 선택한 작업 시간대 내 완전 안전 구간이 없습니다. 주의 구간을 계속 진행할지 보류할지 결정하세요.';
   if (okSlots.length > 0) {
     bestSpanText = okSlots.length >= 2
-      ? `✅ 최적 시공 권장 시간대: ${okSlots[0]} ~ ${okSlots[okSlots.length - 1]} (총 ${okSlots.length}개 구간 안전)`
+      ? `✅ 최적 시공 권장 시간대: ${okSlots[0]} ~ ${okSlots[okSlots.length - 1]} (작업 시간대 내 ${okSlots.length}개 구간 안전)`
       : `✅ 최적 시공 권장 시간대: ${okSlots[0]} (단일 안전 구간)`;
   }
   const avoidText = badSlots.length > 0
-    ? `<br>⛔ 회피·주의 필수 구간: ${badSlots.map(b => `${b.t.split(' ')[1] || b.t}(${b.cause})`).join(', ')}`
-    : '<br>🟢 전 시간대 특이 기상 리스크 없이 연속 작업이 가능합니다.';
+    ? `<br>⚠️ 작업 시간대 내 주의·회피 구간: ${badSlots.map(b => `${b.t.split(' ')[1] || b.t}(${b.st}·${b.cause})`).join(', ')}`
+    : '<br>🟢 선택한 작업 시간대 전 구간 특이 기상 리스크 없이 연속 작업이 가능합니다.';
   document.getElementById('recBox').innerHTML = bestSpanText + avoidText;
 
-  document.getElementById('timelineVisual').innerHTML = evaluated.map(d=>{
+  document.getElementById('timelineVisual').innerHTML = allEvaluated.map(d=>{
     const cardCls = d.st==='안전'?'slot-safe':d.st==='주의'?'slot-warn':'slot-danger';
+    const offCls = d.inShift ? '' : 'slot-off';
     const shortTime = d.t.includes(' ') ? d.t.split(' ')[1] : d.t;
-    return `<div class="slot-card ${cardCls}">
-      <div class="slot-time">${shortTime}</div>
+    const shiftTag = d.inShift ? '작업시간' : '비작업';
+    return `<div class="slot-card ${cardCls} ${offCls}">
+      <div class="slot-time">${shortTime} (${shiftTag})</div>
       <div class="slot-bar"></div>
       <div class="slot-tag">${d.st}</div>
       <div class="slot-meta">${d.temp.toFixed(1)}℃ · 습도 ${d.hum}% · ${d.wind.toFixed(1)}m/s</div>
-      <div class="slot-act">${d.act}</div>
+      <div class="slot-act">${d.inShift ? d.act : '새벽/야간 비작업'}</div>
     </div>`;
   }).join('');
 
-  document.getElementById('tbody').innerHTML=evaluated.map(d=>{
+  document.getElementById('tbody').innerHTML=allEvaluated.map(d=>{
     const cls=d.st==='안전'?'b-safe':d.st==='주의'?'b-warn':'b-danger';
-    return `<tr><td>${d.t}</td><td>${d.temp.toFixed(1)}</td><td>${d.hum}</td><td>${d.wind.toFixed(1)}</td><td>${d.rain.toFixed(1)}</td><td><span class="badge ${cls}">${d.st}</span></td><td>${d.act}</td></tr>`;
+    const shiftBadge = d.inShift ? '<strong>작업시간</strong>' : '<span style="color:#64748b">비작업</span>';
+    return `<tr><td>${d.t}</td><td>${shiftBadge}</td><td>${d.temp.toFixed(1)}</td><td>${d.hum}</td><td>${d.wind.toFixed(1)}</td><td>${d.rain.toFixed(1)}</td><td><span class="badge ${cls}">${d.st}</span></td><td>${d.inShift ? d.act : '비작업 시간 (양생 참고)'}</td></tr>`;
   }).join('');
 
-  const guide = buildPhaseGuide(work, lv, { avgT, minT, maxT, maxH, maxW, sumR, okSlots, badSlots });
+  const guide = buildPhaseGuide(work, lv, { avgT, minT, maxT, offMinT, maxH, maxW, sumR, okSlots, badSlots });
   const renderList = items => items.map(x => `<li>${x}</li>`).join('');
   document.getElementById('guideBox').innerHTML = `
     <div class="phase-card">
@@ -698,13 +943,14 @@ function analyze(work,rows,notice=''){
     </div>
   `;
 
-  updateLeaderBrief(work, lv, score, riskType, reasons, okSlots, badSlots, guide);
+  updateLeaderBrief(work, shift, sourceLabel, decision, score, okSlots, badSlots, guide);
+  goToResult();
 }
 
 function loadPreset(k){
   const p=PRESETS[k];
-  document.getElementById('workType').value=p.work;
-  analyze(p.work,p.data,`ℹ️ 시연용 [${k.toUpperCase()}] 시나리오 데이터를 불러왔습니다.`);
+  selectWork(p.work);
+  analyze(p.work, p.data, p.label, `ℹ️ 시연용 [${p.label}] 데이터 분석 결과입니다.`);
 }
 function submitManual(){
   const w=document.getElementById('workType').value;
@@ -712,11 +958,11 @@ function submitManual(){
   const h=parseFloat(document.getElementById('mHum').value);
   const wi=parseFloat(document.getElementById('mWind').value);
   const r=parseFloat(document.getElementById('mRain').value);
-  analyze(w,[{t:'수동 입력 조건',temp:t,max:t,min:t,hum:h,wind:wi,rain:r}]);
+  analyze(w,[{t:'수동 입력 조건',temp:t,max:t,min:t,hum:h,wind:wi,rain:r}],'수동 입력 현장');
 }
 async function fetchApi(){
   let w=document.getElementById('workType').value;
-  if(!w){w='cold';document.getElementById('workType').value=w;}
+  if(!w){w='general';selectWork(w);}
   const region=`${document.getElementById('sido').value} ${document.getElementById('sigungu').value} ${document.getElementById('dong').value}`.trim();
   const { nx, ny } = currentGrid;
   try{
@@ -744,9 +990,9 @@ async function fetchApi(){
     }
     const rows=Array.from(g.values()).filter(r=>!isNaN(r.temp)).slice(0,12);
     if(!rows.length)throw new Error('예보 항목 없음');
-    analyze(w,rows,`🌐 [${region}] 기상청 단기예보 API 실시간 데이터(${bd} ${bt} 발표)를 불러왔습니다.`);
+    analyze(w,rows,region,`🌐 [${region}] 기상청 단기예보 API 실시간 데이터(${bd} ${bt} 발표) 분석 결과입니다.`);
   }catch(e){
-    analyze(w,PRESETS.cold.data,`ℹ️ [${region}] API 호출 실패(${e.message})로 [대체 예보 데이터]로 자동 폴백되었습니다.`);
+    analyze(w,PRESETS.cold.data,`${region} (대체 예보)`,`ℹ️ [${region}] API 호출 실패(${e.message})로 [대체 예보 데이터]로 자동 분석되었습니다.`);
   }
 }
 initRegions();
