@@ -129,7 +129,6 @@
   .phase-card ul{margin:0;padding-left:18px}
   .phase-card li{font-size:.88rem;margin-bottom:6px;color:#334155}
 
-  /* 세련된 마스코트 & 오늘의 현장 한마디 */
   .mascot-card{background:linear-gradient(135deg,#f8fafc,#eff6ff);border:1.5px solid #bfdbfe;border-radius:16px;padding:22px;margin-top:18px;box-shadow:0 4px 14px rgba(30,58,138,.06)}
   .mascot-layout{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
   .mascot-avatar{width:146px;flex-shrink:0;text-align:center;background:linear-gradient(180deg,#ffffff,#f1f5f9);border-radius:16px;padding:12px 10px;border:1px solid #dbeafe;box-shadow:0 2px 8px rgba(15,23,42,.04)}
@@ -373,18 +372,17 @@
       </section>
     </div>
 
-    <!-- 현장 마스코트 '건이' & 오늘의 현장 한마디 / 안전 운세 -->
     <section class="mascot-card">
       <div class="mascot-layout">
         <div class="mascot-avatar" id="mascotAvatarBox">
           <div id="mascotSvgWrap"></div>
-          <div class="mascot-name">건이</div>
+          <div class="mascot-name">안전이</div>
           <div class="mascot-role">현장 안전 크루</div>
         </div>
         <div class="mascot-body">
           <div class="mascot-header">
             <span class="mascot-badge" id="fortuneTag">오늘의 현장 한마디 · 안전 운세</span>
-            <span style="font-size:.8rem;color:#475569;font-weight:700" id="speechStatus">버튼을 누르면 건이가 읽어드려요</span>
+            <span style="font-size:.8rem;color:#475569;font-weight:700" id="speechStatus">버튼을 누르면 안전이가 읽어드려요</span>
           </div>
           <div class="speech-bubble">
             <div class="speech-title" id="fortuneTitle">-</div>
@@ -892,7 +890,6 @@ function getCautionDecision(work, lv, okSlots, badSlots, reasons, shiftedToAfter
   };
 }
 
-/* 깔끔하고 입체감 있는 일러스트 마스코트 & 오늘의 현장 한마디 */
 function getMascotAndFortune(minT, maxT, maxW, sumR) {
   let theme = 'sunny';
   if (sumR > 0) theme = 'rain';
@@ -958,32 +955,19 @@ function getMascotAndFortune(minT, maxT, maxW, sumR) {
           <stop offset="100%" stop-color="#0f172a"/>
         </linearGradient>
       </defs>
-
-      <!-- 상의 / 안전조끼 -->
       <path d="M24 104 C26 82 86 82 88 104 Z" fill="url(#vestGrad)"/>
       <path d="M35 84 L45 84 L42 104 L31 104 Z M77 84 L67 84 L70 104 L81 104 Z" fill="#bef264"/>
-
-      <!-- 얼굴 -->
       <rect x="31" y="38" width="50" height="46" rx="23" fill="url(#skinGrad)"/>
-
-      <!-- 눈동자 + 하이라이트 -->
       <circle cx="45" cy="58" r="4.2" fill="#0f172a"/>
       <circle cx="67" cy="58" r="4.2" fill="#0f172a"/>
       <circle cx="46.4" cy="56.4" r="1.5" fill="#ffffff"/>
       <circle cx="68.4" cy="56.4" r="1.5" fill="#ffffff"/>
-
-      <!-- 볼 홍조 -->
       <ellipse cx="38" cy="65" rx="4.5" ry="2.6" fill="#fb7185" opacity="0.45"/>
       <ellipse cx="74" cy="65" rx="4.5" ry="2.6" fill="#fb7185" opacity="0.45"/>
-
-      <!-- 입 (말할 때 부드럽게 개폐) -->
       <ellipse id="mascotMouth" cx="56" cy="70" rx="5" ry="1.8" fill="#e11d48"/>
-
-      <!-- 부드러운 안전모 -->
       <path d="M28 45 C28 21 84 21 84 45 Z" fill="url(#helmGrad)"/>
       <path d="M49 24 Q56 23 63 24 L61 44 L51 44 Z" fill="#fef9c3" opacity="0.55"/>
       <rect x="23" y="43" width="66" height="6" rx="3" fill="#ca8a04"/>
-
       ${propSvg}
     </svg>
   `;
@@ -991,7 +975,6 @@ function getMascotAndFortune(minT, maxT, maxW, sumR) {
   return { ...f, svg };
 }
 
-/* 자연스러운 한국어 음성 선택 및 호흡 조절 */
 function pickNaturalKoreanVoice() {
   if (!('speechSynthesis' in window)) return null;
   const voices = window.speechSynthesis.getVoices() || [];
@@ -1018,7 +1001,7 @@ function stopSpeech() {
   if (topBtn) { topBtn.textContent = '🔊 음성 브리핑 듣기'; topBtn.classList.remove('speaking'); }
   if (fBtn) { fBtn.textContent = '🔊 오늘의 한마디 듣기'; fBtn.classList.remove('speaking'); }
   const st = document.getElementById('speechStatus');
-  if (st) st.textContent = '버튼을 누르면 건이가 읽어드려요';
+  if (st) st.textContent = '버튼을 누르면 안전이가 읽어드려요';
 }
 
 function toggleMascotSpeech(mode) {
@@ -1036,7 +1019,6 @@ function toggleMascotSpeech(mode) {
   const baseRate = parseFloat(document.getElementById('speechRate')?.value || '0.95');
   const voice = pickNaturalKoreanVoice();
 
-  // 문장 단위로 끊어 읽으면 호흡이 훨씬 자연스럽습니다
   const chunks = rawText
     .split(/(?<=[.!?])\s+/)
     .map(s => s.trim())
@@ -1051,7 +1033,7 @@ function toggleMascotSpeech(mode) {
   const fBtn = document.getElementById('fortuneSpeakBtn');
   if (topBtn) { topBtn.textContent = '⏹ 음성 중지'; topBtn.classList.add('speaking'); }
   if (fBtn) { fBtn.textContent = '⏹ 음성 중지'; fBtn.classList.add('speaking'); }
-  document.getElementById('speechStatus').textContent = '🎙️ 건이가 안내하고 있어요...';
+  document.getElementById('speechStatus').textContent = '🎙️ 안전이가 안내하고 있어요...';
 
   chunks.forEach((sentence, idx) => {
     const utter = new SpeechSynthesisUtterance(sentence);
@@ -1103,8 +1085,8 @@ function updateLeaderBrief(work, shift, sourceLabel, decision, score, okSlots, b
   ].join('\n');
 
   const cleanVerdict = decision.verdict.replace(/[🟢🟡🔴]/g, '').trim();
-  speechData.fortune = `안녕하세요, 건이입니다. ${fortune.title} ${fortune.text}`;
-  speechData.full = `안녕하세요, 건이입니다. ${sourceLabel}, ${WORK_LABELS[work]} 분석 결과입니다. ${cleanVerdict}. ${decision.cautionCall} 마지막으로 오늘의 한마디예요. ${fortune.text}`;
+  speechData.fortune = `안녕하세요, 안전이입니다. ${fortune.title} ${fortune.text}`;
+  speechData.full = `안녕하세요, 안전이입니다. ${sourceLabel}, ${WORK_LABELS[work]} 분석 결과입니다. ${cleanVerdict}. ${decision.cautionCall} 마지막으로 오늘의 한마디예요. ${fortune.text}`;
 }
 
 function copyBrief() {
